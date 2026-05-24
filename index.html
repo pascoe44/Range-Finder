@@ -1,0 +1,2836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <title>Pixel Golf Caddie Pro</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    :root {
+      --bg: #050505;
+      --panel: rgba(15,15,15,0.96);
+      --panel2: rgba(28,28,28,0.96);
+      --text: #f5f5f5;
+      --muted: #a8a8a8;
+      --line: rgba(255,255,255,0.14);
+      --line2: rgba(255,255,255,0.24);
+      --white: #ffffff;
+      --black: #000000;
+      --soft: rgba(255,255,255,0.06);
+      --soft2: rgba(255,255,255,0.095);
+      --shadow: rgba(0,0,0,0.55);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Press Start 2P", "Courier New", monospace;
+      background:
+        radial-gradient(circle at 18% 5%, rgba(255,255,255,0.08), transparent 22rem),
+        radial-gradient(circle at 85% 18%, rgba(255,255,255,0.06), transparent 18rem),
+        linear-gradient(180deg, #050505, #101010 55%, #070707);
+      overflow-x: hidden;
+      font-size: 12px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 18px 18px;
+      z-index: -1;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5,5,5,0.94);
+      backdrop-filter: blur(16px);
+      border-bottom: 2px solid var(--line);
+      box-shadow: 0 12px 30px var(--shadow);
+    }
+
+    .topbar {
+      padding: 10px 10px 8px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border: 2px solid var(--line2);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #222, #050505);
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.35);
+      flex: 0 0 auto;
+      font-size: 18px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: clamp(0.92rem, 4.5vw, 1.4rem);
+      line-height: 1.15;
+      text-transform: uppercase;
+      text-shadow: 3px 3px 0 #000;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.52rem;
+      line-height: 1.4;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .chip {
+      border: 2px solid var(--line);
+      background: var(--soft);
+      border-radius: 14px;
+      padding: 8px 5px;
+      text-align: center;
+      font-size: 0.48rem;
+      line-height: 1.35;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      padding: 8px 7px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(5,5,5,0.97);
+      backdrop-filter: blur(18px);
+      border-top: 2px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      box-shadow: 0 -12px 35px var(--shadow);
+      pointer-events: auto;
+    }
+
+    .navBtn {
+      min-height: 54px;
+      border: 2px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255,255,255,0.035);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.44rem;
+      line-height: 1.35;
+      padding: 7px 4px;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.35);
+    }
+
+    .navBtn.active {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    main {
+      width: min(100%, 1180px);
+      margin: 0 auto;
+      padding: 12px 9px 112px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block !important; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 10px;
+    }
+
+    .card {
+      grid-column: span 12;
+      border: 2px solid var(--line);
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 42px var(--shadow), inset 0 0 0 1px rgba(255,255,255,0.035);
+      overflow: hidden;
+    }
+
+    .cardHeader {
+      padding: 13px 13px 5px;
+    }
+
+    .cardHeader h2 {
+      font-size: 0.82rem;
+      line-height: 1.35;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .cardHeader p {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 0.56rem;
+      line-height: 1.55;
+    }
+
+    .cardBody {
+      padding: 11px 13px 13px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.52rem;
+      line-height: 1.45;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      min-height: 50px;
+      border: 2px solid var(--line);
+      border-radius: 15px;
+      background: rgba(255,255,255,0.045);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.64rem;
+      line-height: 1.4;
+      padding: 11px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--white);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.10);
+    }
+
+    select option {
+      background: #111;
+      color: #fff;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    button {
+      background: var(--white);
+      color: var(--black);
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.28);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.28);
+    }
+
+    .secondary {
+      background: rgba(255,255,255,0.065);
+      color: var(--text);
+    }
+
+    .danger {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+    }
+
+    .span12 { grid-column: span 12; }
+    .span6 { grid-column: span 12; }
+    .span4 { grid-column: span 12; }
+    .span3 { grid-column: span 6; }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 9px;
+      align-items: end;
+    }
+
+    .yardageInput {
+      min-height: 98px;
+      text-align: center;
+      font-size: clamp(2rem, 15vw, 4.8rem);
+      color: var(--white);
+      background: rgba(255,255,255,0.035);
+      border: 3px solid var(--line2);
+      border-radius: 20px;
+      text-shadow: 3px 3px 0 #000;
+      letter-spacing: 2px;
+    }
+
+    .megaResult {
+      border: 3px solid var(--line2);
+      border-radius: 22px;
+      padding: 16px;
+      background:
+        radial-gradient(circle at top right, rgba(255,255,255,0.10), transparent 16rem),
+        rgba(255,255,255,0.035);
+      min-height: 205px;
+      display: grid;
+      align-content: center;
+      gap: 10px;
+    }
+
+    .resultLabel {
+      color: var(--muted);
+      font-size: 0.58rem;
+      line-height: 1.35;
+      text-transform: uppercase;
+    }
+
+    .resultClub {
+      color: var(--white);
+      font-size: clamp(1.6rem, 10vw, 4.3rem);
+      line-height: 1.05;
+      text-transform: uppercase;
+      text-shadow: 4px 4px 0 #000;
+      word-break: break-word;
+    }
+
+    .resultSub {
+      font-size: 0.64rem;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .quickGrid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .quickGrid button, .miniBtn, .pinBtn, .modeBtn, .resultBtn {
+      min-height: 44px;
+      font-size: 0.48rem;
+      line-height: 1.35;
+      padding: 8px 5px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 2px solid var(--line);
+    }
+
+    .quickActions, .modeGrid, .pinGrid, .resultGrid {
+      display: grid;
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .quickActions { grid-template-columns: repeat(2, 1fr); }
+    .modeGrid { grid-template-columns: repeat(2, 1fr); }
+    .pinGrid { grid-template-columns: repeat(3, 1fr); }
+    .resultGrid { grid-template-columns: repeat(2, 1fr); }
+
+    .pinBtn.active, .modeBtn.active, .resultBtn.active {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .miniStats {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .miniStat {
+      border: 2px solid var(--line);
+      background: rgba(255,255,255,0.045);
+      border-radius: 15px;
+      padding: 10px;
+      line-height: 1.45;
+    }
+
+    .miniStat strong {
+      display: block;
+      color: var(--white);
+      font-size: 0.68rem;
+      margin-bottom: 5px;
+      line-height: 1.45;
+    }
+
+    .tiny {
+      color: var(--muted);
+      font-size: 0.52rem;
+      line-height: 1.55;
+    }
+
+    .pillRow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 8px;
+      background: rgba(255,255,255,0.055);
+      font-size: 0.48rem;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .greenMap {
+      position: relative;
+      height: 132px;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at center, rgba(255,255,255,0.11) 0 42%, transparent 43%),
+        rgba(255,255,255,0.035);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .greenMap::before {
+      content: "";
+      position: absolute;
+      inset: 18px 28px;
+      border: 2px dashed rgba(255,255,255,0.25);
+      border-radius: 50%;
+    }
+
+    .pinDot {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 3px solid var(--black);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.45);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      transition: .18s ease;
+    }
+
+    .clubGrid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .clubCard {
+      border: 2px solid var(--line);
+      border-radius: 17px;
+      background: rgba(255,255,255,0.04);
+      padding: 12px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .clubTop {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .clubName {
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .yardBig {
+      font-size: 1.55rem;
+      line-height: 1;
+      color: var(--white);
+      text-align: right;
+    }
+
+    .meter {
+      height: 12px;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(0,0,0,0.35);
+    }
+
+    .meterFill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #777, #fff);
+    }
+
+    .confidenceFill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #777, #fff);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .actions button {
+      flex: 1 1 auto;
+      min-height: 42px;
+      font-size: 0.50rem;
+      padding: 8px;
+    }
+
+    .tableWrap {
+      overflow-x: auto;
+      border-radius: 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border-bottom: 2px solid rgba(255,255,255,0.08);
+      padding: 10px 8px;
+      text-align: left;
+      font-size: 0.52rem;
+      line-height: 1.45;
+    }
+
+    th {
+      color: var(--white);
+      background: rgba(255,255,255,0.06);
+      text-transform: uppercase;
+    }
+
+    .shotItem, .roundItem, .gapItem {
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      padding: 11px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .empty {
+      border: 2px dashed var(--line2);
+      border-radius: 16px;
+      padding: 14px;
+      color: var(--muted);
+      font-size: 0.58rem;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      z-index: 100;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: #050505;
+      color: var(--white);
+      border: 2px solid var(--white);
+      border-radius: 999px;
+      padding: 10px 12px;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+      font-size: 0.54rem;
+      line-height: 1.45;
+      transition: .2s ease;
+      box-shadow: 0 16px 40px var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .focusMode .topbar .scoreboard,
+    .focusMode .subtitle,
+    .focusMode .hideInFocus {
+      display: none !important;
+    }
+
+    .focusMode main {
+      padding-top: 8px;
+    }
+
+    @media (min-width: 760px) {
+      body { font-size: 13px; }
+      main { padding-left: 14px; padding-right: 14px; }
+      .span6 { grid-column: span 6; }
+      .span4 { grid-column: span 4; }
+      .span3 { grid-column: span 3; }
+      .clubGrid { grid-template-columns: repeat(2, 1fr); }
+      .miniStats { grid-template-columns: repeat(3, 1fr); }
+      .quickGrid { grid-template-columns: repeat(8, 1fr); }
+      .resultGrid { grid-template-columns: repeat(4, 1fr); }
+      .topbar {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+      }
+      .scoreboard {
+        width: 440px;
+      }
+    }
+
+    @media print {
+      header, nav, .toast, .noPrint { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .clubCard, .shotItem, .roundItem, .gapItem, .miniStat { background: #fff; color: #000; box-shadow: none; border: 1px solid #000; }
+      .tiny, label, .cardHeader p { color: #333; }
+    }
+
+    .cascadeBox {
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .cascadePreview {
+      display: grid;
+      gap: 7px;
+      margin-top: 10px;
+      max-height: 260px;
+      overflow: auto;
+      padding-right: 3px;
+    }
+
+    .cascadeItem {
+      border: 2px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 9px;
+      background: rgba(255,255,255,0.035);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cascadeItem strong {
+      color: var(--white);
+      font-size: 0.58rem;
+      line-height: 1.4;
+    }
+
+    .cascadeItem span {
+      color: var(--muted);
+      font-size: 0.50rem;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+
+    .adviceBox {
+      border: 2px solid var(--line2);
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.08), transparent 14rem),
+        rgba(255,255,255,0.045);
+      padding: 12px;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .adviceBox strong {
+      display: block;
+      color: var(--white);
+      font-size: 0.62rem;
+      line-height: 1.45;
+      margin-bottom: 7px;
+      text-transform: uppercase;
+    }
+
+    .warningPill {
+      display: inline-block;
+      border: 2px solid var(--line2);
+      background: rgba(255,255,255,0.10);
+      color: var(--white);
+      border-radius: 999px;
+      padding: 6px 8px;
+      font-size: 0.48rem;
+      line-height: 1.35;
+      margin-top: 7px;
+    }
+
+    .carryGrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .adviceBox strong {
+        font-size: 0.54rem;
+      }
+
+      .warningPill {
+        font-size: 0.44rem;
+      }
+
+      .carryGrid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+    .gpsTrackerBox{border:3px solid var(--line2);border-radius:20px;background:rgba(255,255,255,.045);padding:13px;margin-top:10px;display:grid;gap:10px}
+    .gpsBigButton{min-height:76px;font-size:.64rem;line-height:1.45;border-radius:18px}
+    .gpsStatus{border:2px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04);padding:11px;color:var(--muted);font-size:.52rem;line-height:1.65}
+    .gpsDistance{color:var(--white);font-size:clamp(1.5rem,9vw,3.2rem);line-height:1.1;text-shadow:3px 3px 0 #000;text-align:center;padding:10px 0}
+    .gpsSmallGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.gpsCoords{font-size:.46rem;line-height:1.55;color:var(--muted);word-break:break-word}
+    @media(max-width:760px){.gpsSmallGrid{grid-template-columns:1fr}.gpsStatus{font-size:.48rem}.gpsBigButton{font-size:.56rem}}
+
+    #rawYardage.yardageInput {
+      color: #7CFF4F;
+      border-color: rgba(124, 255, 79, 0.55);
+      text-shadow:
+        0 0 6px rgba(124, 255, 79, 0.95),
+        0 0 14px rgba(124, 255, 79, 0.75),
+        0 0 28px rgba(124, 255, 79, 0.45),
+        3px 3px 0 #000;
+      box-shadow:
+        inset 0 0 18px rgba(124, 255, 79, 0.10),
+        0 0 18px rgba(124, 255, 79, 0.18);
+    }
+
+    #rawYardage.yardageInput::placeholder {
+      color: rgba(124, 255, 79, 0.35);
+      text-shadow:
+        0 0 8px rgba(124, 255, 79, 0.45);
+    }
+
+    #rawYardage.yardageInput:focus {
+      border-color: #7CFF4F;
+      box-shadow:
+        inset 0 0 20px rgba(124, 255, 79, 0.14),
+        0 0 0 3px rgba(124, 255, 79, 0.14),
+        0 0 24px rgba(124, 255, 79, 0.25);
+    }
+
+
+    .gpsBlocked {
+      border-color: rgba(124, 255, 79, 0.45) !important;
+      color: #f5f5f5 !important;
+    }
+
+    .gpsReady {
+      border-color: rgba(124, 255, 79, 0.25) !important;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">⛳</div>
+        <div>
+          <h1>Pixel Golf Caddie Pro</h1>
+          <div class="subtitle">plays-like yardage • smart club learning • round mode</div>
+        </div>
+      </div>
+      <div class="scoreboard">
+        <div class="chip">CLUBS<br><span id="clubCount">0</span></div>
+        <div class="chip">SHOTS<br><span id="shotCount">0</span></div>
+        <div class="chip">AVG MISS<br><span id="avgMiss">0</span> YD</div>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <button type="button" class="navBtn active" data-tab="caddie" onclick="showTab('caddie')">Caddie</button>
+    <button type="button" class="navBtn" data-tab="clubs" onclick="showTab('clubs')">Clubs</button>
+    <button type="button" class="navBtn" data-tab="round" onclick="showTab('round')">Round</button>
+    <button type="button" class="navBtn" data-tab="stats" onclick="showTab('stats')">Stats</button>
+    <button type="button" class="navBtn" data-tab="settings" onclick="showTab('settings')">Settings</button>
+  </nav>
+
+  <main>
+    <section id="caddie" class="section active">
+      <div class="grid">
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Main Caddie</h2>
+          </div>
+          <div class="cardBody">
+            <div class="row">
+              <div class="span12">
+                <label for="rawYardage">Yards Left</label>
+                <input id="rawYardage" class="yardageInput" type="number" min="1" inputmode="numeric" placeholder="147" oninput="recommendClub(true)" />
+                <div class="quickGrid">
+                  <button type="button" onclick="quickYard(60)">60</button>
+                  <button type="button" onclick="quickYard(80)">80</button>
+                  <button type="button" onclick="quickYard(100)">100</button>
+                  <button type="button" onclick="quickYard(120)">120</button>
+                  <button type="button" onclick="quickYard(140)">140</button>
+                  <button type="button" onclick="quickYard(160)">160</button>
+                  <button type="button" onclick="quickYard(180)">180</button>
+                  <button type="button" onclick="quickYard(200)">200</button>
+                </div>
+                <div class="quickActions">
+                  <button type="button" class="miniBtn" onclick="adjustYardage(-5)">-5 yd</button>
+                  <button type="button" class="miniBtn" onclick="adjustYardage(5)">+5 yd</button>
+                  <button type="button" class="miniBtn" onclick="toggleFocusMode()">Focus</button>
+                  <button type="button" class="miniBtn" onclick="clearCaddie()">Clear</button>
+                </div>
+              </div>
+
+              <div class="span12">
+                <div id="recommendationBox" class="megaResult">
+                  <div class="resultLabel">Ideal Club</div>
+                  <div class="resultClub">Enter Yards</div>
+                  <div class="resultSub">Add the yardage left to the hole, then tap Recommend Club.</div>
+                </div>
+              </div>
+
+              <div class="span12" id="logShotPanel" style="display:none;">
+                <div class="megaResult">
+                  <div class="resultLabel">Save Shot Result</div>
+                  <div class="resultSub" id="logShotText">After you hit, enter the actual distance so the app gets smarter.</div>
+                  <div class="row">
+                    <div class="span6">
+                      <label for="actualDistance">Actual Distance Hit</label>
+                      <input id="actualDistance" type="number" inputmode="numeric" placeholder="Example: 152" />
+                    </div>
+                    <div class="span6">
+                      <label for="shotResult">Result</label>
+                      <select id="shotResult" onchange="highlightResultButton(this.value)">
+                        <option>Good</option>
+                        <option>Perfect</option>
+                        <option>Short</option>
+                        <option>Long</option>
+                        <option>Left</option>
+                        <option>Right</option>
+                        <option>Chunk</option>
+                        <option>Thin</option>
+                        <option>Lost Ball</option>
+                      </select>
+                    </div>
+                    <div class="span12">
+                      <div class="resultGrid">
+                        <button type="button" class="resultBtn" onclick="setResult('Perfect')">Perfect</button>
+                        <button type="button" class="resultBtn" onclick="setResult('Short')">Short</button>
+                        <button type="button" class="resultBtn" onclick="setResult('Long')">Long</button>
+                        <button type="button" class="resultBtn" onclick="setResult('Left')">Left</button>
+                        <button type="button" class="resultBtn" onclick="setResult('Right')">Right</button>
+                        <button type="button" class="resultBtn" onclick="setResult('Chunk')">Chunk</button>
+                        <button type="button" class="resultBtn" onclick="setResult('Thin')">Thin</button>
+                        <button type="button" class="resultBtn" onclick="setResult('Lost Ball')">Lost Ball</button>
+                      </div>
+                    </div>
+                    <div class="span12">
+                      <button type="button" onclick="saveShotFromCaddie()">Save + Learn</button>
+                    </div>
+                  </div>
+                </div>
+              <div class="span12" id="gpsShotPanel" style="display:none;">
+                <div class="gpsTrackerBox">
+                  <div class="resultLabel">GPS Shot Distance Tracker</div>
+                  <div class="tiny">Tap Start Shot where you hit the ball. Walk to where it finished, then tap End Shot to calculate actual distance.</div>
+                  <button type="button" id="gpsMainButton" class="gpsBigButton" onclick="handleGpsShotButton()">Start Shot</button>
+                  <div id="gpsMeasuredDistance" class="gpsDistance">-- yd</div>
+                  <div id="gpsStatus" class="gpsStatus">Ready. Recommend a club first, then tap Start Shot at the ball.</div>
+                  <div id="gpsPermissionHelp" class="gpsStatus">
+                    GPS permission check will run when this screen opens. If prompted, tap Allow Location.
+                  </div>
+                  <div class="gpsSmallGrid">
+                    <div class="gpsStatus"><strong>Start Location</strong><div id="gpsStartCoords" class="gpsCoords">Not saved</div></div>
+                    <div class="gpsStatus"><strong>End Location</strong><div id="gpsEndCoords" class="gpsCoords">Not saved</div></div>
+                  </div>
+                  <div class="row">
+                    <div class="span6"><button type="button" class="secondary" onclick="useGpsDistanceForShot()">Use GPS Distance</button></div>
+                    <div class="span6"><button type="button" class="secondary" onclick="resetGpsShotTracker()">Reset GPS Shot</button></div>
+                  </div>
+                  <div class="tiny">GPS is an estimate. For browser GPS, open this from your GitHub Pages HTTPS website and allow Location permission when prompted.</div>
+                </div>
+              </div>
+
+              </div>
+
+              <div class="span12 hideInFocus">
+                <div class="card" style="box-shadow:none;">
+                  <div class="cardHeader">
+                    <h2>Plays-Like Yardage</h2>
+                    <p>Use front/middle/back when you know green yardages. Otherwise the app uses the main yards-left number.</p>
+                  </div>
+                  <div class="cardBody">
+                    <div class="modeGrid">
+                      <button type="button" id="modeAttack" class="modeBtn active" onclick="setStrategyMode('attack')">Attack Pin</button>
+                      <button type="button" id="modeSafe" class="modeBtn" onclick="setStrategyMode('safe')">Play Safe</button>
+                    </div>
+
+                    <div class="row" style="margin-top:10px;">
+                      <div class="span4">
+                        <label for="frontGreen">Front Green</label>
+                        <input id="frontGreen" type="number" inputmode="numeric" placeholder="Front" oninput="greenInputsChanged()" />
+                      </div>
+                      <div class="span4">
+                        <label for="middleGreen">Middle Green</label>
+                        <input id="middleGreen" type="number" inputmode="numeric" placeholder="Middle" oninput="greenInputsChanged()" />
+                      </div>
+                      <div class="span4">
+                        <label for="backGreen">Back Green</label>
+                        <input id="backGreen" type="number" inputmode="numeric" placeholder="Back" oninput="greenInputsChanged()" />
+                      </div>
+                    </div>
+
+                    <div class="pinGrid">
+                      <button type="button" class="pinBtn" data-pin="front" onclick="setPin('front')">Front</button>
+                      <button type="button" class="pinBtn active" data-pin="middle" onclick="setPin('middle')">Middle</button>
+                      <button type="button" class="pinBtn" data-pin="back" onclick="setPin('back')">Back</button>
+                      <button type="button" class="pinBtn" data-pin="left" onclick="setPin('left')">Left</button>
+                      <button type="button" class="pinBtn" data-pin="right" onclick="setPin('right')">Right</button>
+                      <button type="button" class="pinBtn" data-pin="safe" onclick="setPin('safe')">Safe Miss</button>
+                    </div>
+
+                    <div class="greenMap">
+                      <div id="pinDot" class="pinDot"></div>
+                    </div>
+                    <div class="tiny" id="pinHint" style="margin-top:8px;">Middle pin selected. Play the number as entered.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="span12 hideInFocus">
+                <div class="row">
+                  <div class="span6">
+                    <label for="lieType">Lie</label>
+                    <select id="lieType" onchange="recommendClub(true)">
+                      <option value="fairway">Fairway</option>
+                      <option value="rough">Rough</option>
+                      <option value="sand">Sand</option>
+                      <option value="tee">Tee Box</option>
+                      <option value="recovery">Recovery / Trouble</option>
+                    </select>
+                  </div>
+                  <div class="span6">
+                    <label for="wind">Wind</label>
+                    <select id="wind" onchange="recommendClub(true)">
+                      <option value="0">Calm</option>
+                      <option value="8">Into Wind</option>
+                      <option value="-6">Downwind</option>
+                      <option value="3">Crosswind</option>
+                    </select>
+                  </div>
+                  <div class="span6">
+                    <label for="elevation">Elevation</label>
+                    <select id="elevation" onchange="recommendClub(true)">
+                      <option value="0">Level</option>
+                      <option value="6">Uphill</option>
+                      <option value="-5">Downhill</option>
+                    </select>
+                  </div>
+                  <div class="span6">
+                    <label for="temperature">Temperature</label>
+                    <select id="temperature" onchange="recommendClub(true)">
+                      <option value="0">Normal</option>
+                      <option value="5">Cold</option>
+                      <option value="-3">Hot</option>
+                    </select>
+                  </div>
+                  <div class="span12">
+                    <button type="button" onclick="manualRecommendClub()">Recommend Club</button>
+                  </div>
+                  <div class="span12">
+                    <div class="miniStat">
+                      <strong>How Plays-Like Works</strong>
+                      <span class="tiny">The app starts with your yardage, then adjusts for wind, lie, elevation, temperature, and pin location. The adjusted number is what the club recommendation uses.</span>
+                    </div>
+                  </div>
+
+                  <div class="span12">
+                    <div class="miniStat">
+                      <strong>Forced Carry</strong>
+                      <span class="tiny">Use this when you must carry water, bunker, native grass, or another hazard. The app will check if the recommended club safely clears it.</span>
+                      <div class="carryGrid">
+                        <div>
+                          <label for="forcedCarry">Required Carry</label>
+                          <input id="forcedCarry" type="number" inputmode="numeric" placeholder="Example: 142" oninput="recommendClub(true)" />
+                        </div>
+                        <div>
+                          <label for="carryMargin">Safety Margin</label>
+                          <input id="carryMargin" type="number" inputmode="numeric" value="8" oninput="recommendClub(true)" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="span12">
+                    <label for="shotNotes">Optional Notes</label>
+                    <textarea id="shotNotes" placeholder="Example: avoid bunker short right..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="clubs" class="section">
+      <div class="grid">
+
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Club Cards</h2>
+          </div>
+          <div class="cardBody">
+            <div id="clubGrid" class="clubGrid"></div>
+          </div>
+        </div>
+
+        
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Add / Edit Club</h2>
+            <p>Add each club and the distance for full, 3/4, half, and punch swings. The app can recommend any of these swing types.</p>
+          </div>
+          <div class="cardBody">
+            <div class="row">
+              <div class="span6">
+                <label for="clubName">Club</label>
+                <input id="clubName" placeholder="Example: 7 Iron" />
+              </div>
+              <div class="span6">
+                <label for="clubType">Type</label>
+                <select id="clubType" onchange="autoFillSwingDistances()">
+                  <option>Driver/Wood</option>
+                  <option>Hybrid</option>
+                  <option>Iron</option>
+                  <option>Wedge</option>
+                  <option>Putter</option>
+                </select>
+              </div>
+              <div class="span3">
+                <label for="clubFull">Full</label>
+                <input id="clubFull" type="number" inputmode="numeric" placeholder="155" oninput="autoFillSwingDistances()" />
+              </div>
+              <div class="span3">
+                <label for="clubThree">3/4</label>
+                <input id="clubThree" type="number" inputmode="numeric" placeholder="135" />
+              </div>
+              <div class="span3">
+                <label for="clubHalf">Half</label>
+                <input id="clubHalf" type="number" inputmode="numeric" placeholder="100" />
+              </div>
+              <div class="span3">
+                <label for="clubPunch">Punch</label>
+                <input id="clubPunch" type="number" inputmode="numeric" placeholder="120" />
+              </div>
+              <div class="span12">
+                <button type="button" id="saveClubBtn" onclick="saveClub()">Add Club</button>
+              </div>
+              <div class="span6">
+                <button type="button" class="secondary" onclick="resetClubForm()">Reset Form</button>
+              </div>
+              <div class="span6">
+                <button type="button" class="secondary" onclick="loadStarterClubs()">Load Starter Bag</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Auto Build Bag</h2>
+            <p>Enter your longest club distance and the app will cascade yardages through your bag. You can adjust the gaps before applying.</p>
+          </div>
+          <div class="cardBody">
+            <div class="cascadeBox">
+              <div class="row">
+                <div class="span6">
+                  <label for="cascadeDriver">Driver Distance</label>
+                  <input id="cascadeDriver" type="number" inputmode="numeric" placeholder="240" value="240" oninput="previewCascadeBag()" />
+                </div>
+                <div class="span6">
+                  <label for="cascadeIncludeWoods">Bag Template</label>
+                  <select id="cascadeIncludeWoods" onchange="previewCascadeBag()">
+                    <option value="standard" selected>Standard Bag</option>
+                    <option value="ironheavy">Iron Heavy</option>
+                    <option value="beginner">Beginner Friendly</option>
+                    <option value="wedgeheavy">Extra Wedges</option>
+                  </select>
+                </div>
+                <div class="span4">
+                  <label for="woodGap">Wood/Hybrid Gap</label>
+                  <input id="woodGap" type="number" inputmode="numeric" value="20" oninput="previewCascadeBag()" />
+                </div>
+                <div class="span4">
+                  <label for="ironGap">Iron Gap</label>
+                  <input id="ironGap" type="number" inputmode="numeric" value="10" oninput="previewCascadeBag()" />
+                </div>
+                <div class="span4">
+                  <label for="wedgeGap">Wedge Gap</label>
+                  <input id="wedgeGap" type="number" inputmode="numeric" value="15" oninput="previewCascadeBag()" />
+                </div>
+                <div class="span6">
+                  <button type="button" onclick="previewCascadeBag()">Preview Bag</button>
+                </div>
+                <div class="span6">
+                  <button type="button" onclick="applyCascadeBag()">Apply To My Bag</button>
+                </div>
+              </div>
+              <div class="tiny" style="margin-top:10px;">
+                This replaces your current club list but keeps your shot history. You can still edit any club after applying.
+              </div>
+              <div id="cascadePreview" class="cascadePreview"></div>
+            </div>
+          </div>
+        </div>
+<div class="card span12">
+          <div class="cardHeader">
+            <h2>Bag Gapping</h2>
+            <p>Shows distance gaps between clubs and flags large gaps.</p>
+          </div>
+          <div class="cardBody">
+            <div id="gapList" class="list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="round" class="section">
+      <div class="grid">
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Round Mode</h2>
+            <p>Track basic hole-by-hole results while you play.</p>
+          </div>
+          <div class="cardBody">
+            <div class="row">
+              <div class="span6">
+                <label for="courseName">Course</label>
+                <input id="courseName" placeholder="Course name" />
+              </div>
+              <div class="span6">
+                <label for="roundDate">Date</label>
+                <input id="roundDate" type="date" />
+              </div>
+              <div class="span12">
+                <button type="button" onclick="startRound()">Start / Update Round</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Hole Entry</h2>
+          </div>
+          <div class="cardBody">
+            <div class="row">
+              <div class="span3">
+                <label for="holeNumber">Hole</label>
+                <input id="holeNumber" type="number" min="1" max="18" value="1" inputmode="numeric" />
+              </div>
+              <div class="span3">
+                <label for="holePar">Par</label>
+                <select id="holePar">
+                  <option>3</option>
+                  <option selected>4</option>
+                  <option>5</option>
+                </select>
+              </div>
+              <div class="span3">
+                <label for="holeScore">Score</label>
+                <input id="holeScore" type="number" inputmode="numeric" placeholder="5" />
+              </div>
+              <div class="span3">
+                <label for="teeClub">Tee Club</label>
+                <select id="teeClub"></select>
+              </div>
+              <div class="span6">
+                <label for="approachClub">Approach Club</label>
+                <select id="approachClub"></select>
+              </div>
+              <div class="span6">
+                <label for="holeResult">Result</label>
+                <select id="holeResult">
+                  <option>Good</option>
+                  <option>Par</option>
+                  <option>Birdie</option>
+                  <option>Bogey</option>
+                  <option>Double+</option>
+                  <option>Penalty</option>
+                </select>
+              </div>
+              <div class="span12">
+                <label for="holeNotes">Hole Notes</label>
+                <textarea id="holeNotes" placeholder="Example: missed right, approach short..."></textarea>
+              </div>
+              <div class="span12">
+                <button type="button" onclick="saveHole()">Save Hole</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Current Round</h2>
+          </div>
+          <div class="cardBody">
+            <div id="roundSummary" class="list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stats" class="section">
+      <div class="grid">
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Stats Dashboard</h2>
+          </div>
+          <div class="cardBody">
+            <div id="statsGrid" class="miniStats"></div>
+          </div>
+        </div>
+
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Club Performance</h2>
+          </div>
+          <div class="cardBody">
+            <div id="clubTable" class="tableWrap"></div>
+          </div>
+        </div>
+
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Shot Log</h2>
+          </div>
+          <div class="cardBody">
+            <div id="shotLog" class="list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="section">
+      <div class="grid">
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>Settings</h2>
+          </div>
+          <div class="cardBody">
+            <div class="row">
+              <div class="span12">
+                <label style="display:flex; gap:10px; align-items:center;">
+                  <input id="smartLearningToggle" type="checkbox" style="width:auto; min-height:auto;" onchange="toggleSmartLearning()" />
+                  Use Smart Distances
+                </label>
+                <div class="tiny">When on, the app learns your real club distances from saved shots and ignores obvious mishits like chunk, thin, and lost ball.</div>
+              </div>
+              <div class="span12">
+                <label style="display:flex; gap:10px; align-items:center;">
+                  <input id="practicalModeToggle" type="checkbox" style="width:auto; min-height:auto;" onchange="togglePracticalMode()" />
+                  Practical Club Recommendations
+                </label>
+                <div class="tiny">Keeps recommendations closer to normal golf logic: full-swing clubs first, wedges for partial shots, and fewer weird half-swing woods or long punch shots.</div>
+              </div>
+              <div class="span12">
+                <label for="importBox">Import / Export Backup</label>
+                <textarea id="importBox" placeholder="Paste backup JSON here..."></textarea>
+              </div>
+              <div class="span6">
+                <button type="button" onclick="exportData()">Export Backup</button>
+              </div>
+              <div class="span6">
+                <button type="button" onclick="importData()">Import Backup</button>
+              </div>
+              <div class="span6">
+                <button type="button" class="secondary" onclick="window.print()">Print Report</button>
+              </div>
+              <div class="span6">
+                <button type="button" class="danger" onclick="resetAllData()">Reset App</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card span12">
+          <div class="cardHeader">
+            <h2>How The Caddie Thinks</h2>
+          </div>
+          <div class="cardBody">
+            <div class="empty" style="text-align:left;">
+              <strong>Plays-like yardage:</strong> adjusts for wind, lie, elevation, temperature, and pin location.<br><br>
+              <strong>Attack Pin:</strong> recommends the closest club/swing for the flag distance.<br><br>
+              <strong>Play Safe:</strong> favors center-green distance and gives less risk to long/short misses.<br><br>
+              <strong>Smart Distances:</strong> after clean logged shots, the app uses your learned averages instead of only the saved club yardage.<br><br>
+              <strong>Club confidence:</strong> higher confidence means more clean shots with that club and less average miss.<br><br>
+              <strong>Practical recommendations:</strong> keeps the app closer to normal club selection by prioritizing the closest full-swing club and only using partial swings mostly for wedges, short irons, or recovery shots.<br><br>
+              <strong>Forced carry:</strong> enter the distance needed to carry a hazard and a safety margin. The app will avoid clubs that do not safely clear that number.<br><br>
+              <strong>Caddie advice:</strong> after a recommendation, the app gives plain-language shot guidance based on club, pin, lie, safe/attack mode, common miss, and forced carry.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">Saved</div>
+
+  <script>
+    const STORAGE_KEY = "pixel_golf_caddie_pro_v2";
+
+    const starterClubs = [
+      { name: "Driver", type: "Driver/Wood", full: 240, three: 210, half: 160, punch: 190 },
+      { name: "3 Wood", type: "Driver/Wood", full: 215, three: 190, half: 145, punch: 170 },
+      { name: "4 Hybrid", type: "Hybrid", full: 185, three: 165, half: 125, punch: 150 },
+      { name: "5 Iron", type: "Iron", full: 175, three: 155, half: 115, punch: 140 },
+      { name: "6 Iron", type: "Iron", full: 165, three: 145, half: 108, punch: 132 },
+      { name: "7 Iron", type: "Iron", full: 155, three: 135, half: 100, punch: 122 },
+      { name: "8 Iron", type: "Iron", full: 145, three: 125, half: 92, punch: 112 },
+      { name: "9 Iron", type: "Iron", full: 135, three: 115, half: 85, punch: 104 },
+      { name: "Pitching Wedge", type: "Wedge", full: 120, three: 105, half: 78, punch: 90 },
+      { name: "Gap Wedge", type: "Wedge", full: 105, three: 90, half: 68, punch: 78 },
+      { name: "Sand Wedge", type: "Wedge", full: 85, three: 72, half: 55, punch: 65 },
+      { name: "Lob Wedge", type: "Wedge", full: 65, three: 55, half: 40, punch: 48 },
+      { name: "Putter", type: "Putter", full: 30, three: 20, half: 10, punch: 5 }
+    ];
+
+    let state = {
+      clubs: [],
+      shots: [],
+      rounds: [],
+      currentRoundId: null,
+      editingClubId: null,
+      lastRecommendation: null,
+      smartLearning: true,
+      focusMode: false,
+      strategyMode: "attack",
+      practicalMode: true,
+      pin: "middle",
+      green: { front: "", middle: "", back: "" },
+      gpsShot: { active:false, start:null, end:null, distanceYards:null }
+    };
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+    }
+
+    function num(value, fallback = 0) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function clamp(n, min, max) {
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[ch]));
+    }
+
+    function save(show = false) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (show) toast("Saved");
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = JSON.parse(raw);
+      } catch (e) {
+        console.error(e);
+      }
+
+      if (!Array.isArray(state.clubs) || !state.clubs.length) {
+        state.clubs = starterClubs.map(c => ({ ...c, id: uid() }));
+      }
+      if (!Array.isArray(state.shots)) state.shots = [];
+      if (!Array.isArray(state.rounds)) state.rounds = [];
+      if (!state.green) state.green = { front: "", middle: "", back: "" };
+      if (!state.strategyMode) state.strategyMode = "attack";
+      if (typeof state.practicalMode !== "boolean") state.practicalMode = true;
+      if (!state.pin) state.pin = "middle";
+      if (typeof state.smartLearning !== "boolean") state.smartLearning = true;
+      if (typeof state.focusMode !== "boolean") state.focusMode = false;
+      if (!state.gpsShot) state.gpsShot = { active:false, start:null, end:null, distanceYards:null };
+
+      document.getElementById("roundDate").valueAsDate = new Date();
+      hydrateGreenInputs();
+      renderAll();
+      showTab("caddie");
+    }
+
+    function toast(message) {
+      const t = document.getElementById("toast");
+      t.textContent = message;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1700);
+    }
+
+    window.showTab = function(tab) {
+      document.querySelectorAll(".section").forEach(s => {
+        s.classList.remove("active");
+        s.style.display = "none";
+      });
+      document.querySelectorAll(".navBtn").forEach(b => b.classList.remove("active"));
+
+      const target = document.getElementById(tab);
+      if (target) {
+        target.classList.add("active");
+        target.style.display = "block";
+      }
+      const btn = document.querySelector('.navBtn[data-tab="' + tab + '"]');
+      if (btn) btn.classList.add("active");
+
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch { window.scrollTo(0, 0); }
+    };
+
+    function renderAll() {
+      renderTopStats();
+      renderClubSelectors();
+      renderClubs();
+      renderGapList();
+      renderPin();
+      renderStrategyMode();
+      renderSmartToggle();
+      renderPracticalToggle();
+      renderFocusMode();
+      renderStats();
+      renderClubTable();
+      renderShotLog();
+      renderRound();
+      previewCascadeBag();
+    }
+
+    function renderTopStats() {
+      document.getElementById("clubCount").textContent = state.clubs.length;
+      document.getElementById("shotCount").textContent = state.shots.length;
+      const misses = state.shots
+        .filter(s => Number(s.actual) > 0 && Number(s.target) > 0)
+        .map(s => Math.abs(Number(s.actual) - Number(s.target)));
+      document.getElementById("avgMiss").textContent = misses.length ? Math.round(misses.reduce((a,b)=>a+b,0)/misses.length) : 0;
+    }
+
+    function sortClubs() {
+      return [...state.clubs].sort((a, b) => effectiveFullDistance(b) - effectiveFullDistance(a));
+    }
+
+    function renderClubSelectors() {
+      const options = sortClubs().map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+      ["teeClub", "approachClub"].forEach(id => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        const old = select.value;
+        select.innerHTML = `<option value="">None</option>` + options;
+        if (old) select.value = old;
+      });
+    }
+
+    function cleanShotsForClub(clubId) {
+      const bad = new Set(["Chunk", "Thin", "Lost Ball"]);
+      return state.shots.filter(s => s.clubId === clubId && Number(s.actual) > 0 && !bad.has(s.result));
+    }
+
+    function allShotsForClub(clubId) {
+      return state.shots.filter(s => s.clubId === clubId && Number(s.actual) > 0);
+    }
+
+    function learnedDistance(club, swing = "full") {
+      if (!club) return null;
+
+      const shots = cleanShotsForClub(club.id).filter(s => (s.swing || "full") === swing);
+      if (!shots.length) return null;
+
+      const values = shots.map(s => Number(s.actual)).sort((a,b) => a-b);
+      let clean = values;
+      if (values.length >= 6) clean = values.slice(1, -1);
+
+      const recent = shots.slice(0, 8).map(s => Number(s.actual));
+      const cleanAvg = clean.reduce((a,b)=>a+b,0) / clean.length;
+      const recentAvg = recent.reduce((a,b)=>a+b,0) / recent.length;
+      const learnedRaw = cleanAvg * 0.55 + recentAvg * 0.45;
+
+      const saved = club[swing] || club.full || 0;
+      const validCount = shots.length;
+      const dataWeight = Math.min(0.9, validCount / 12);
+      const blended = saved && validCount < 6 ? saved * (1 - dataWeight) + learnedRaw * dataWeight : learnedRaw;
+
+      return {
+        distance: Math.round(blended),
+        shotCount: allShotsForClub(club.id).length,
+        validCount,
+        confidence: Math.min(100, Math.round((validCount / 12) * 100)),
+        ignored: allShotsForClub(club.id).length - validCount
+      };
+    }
+
+    function effectiveDistance(club, swing = "full") {
+      const learned = learnedDistance(club, swing);
+      if (state.smartLearning && learned && learned.validCount >= 2) return learned.distance;
+      return Number(club[swing] || club.full || 0);
+    }
+
+    function effectiveFullDistance(club) {
+      return effectiveDistance(club, "full");
+    }
+
+    function clubStats(clubId) {
+      const all = allShotsForClub(clubId);
+      const clean = cleanShotsForClub(clubId);
+      const avg = all.length ? Math.round(all.reduce((a,s)=>a+Number(s.actual),0)/all.length) : 0;
+      const missList = all.filter(s => Number(s.target) > 0).map(s => Math.abs(Number(s.actual)-Number(s.target)));
+      const avgMiss = missList.length ? Math.round(missList.reduce((a,b)=>a+b,0)/missList.length) : 0;
+      const best = all.length ? Math.max(...all.map(s => Number(s.actual))) : 0;
+      const confidence = clean.length ? clamp(Math.round((clean.length / 12) * 70 + Math.max(0, 30 - avgMiss)), 0, 100) : 0;
+      const missCounts = {};
+      all.forEach(s => missCounts[s.result || "Good"] = (missCounts[s.result || "Good"] || 0) + 1);
+      const commonMiss = Object.entries(missCounts).sort((a,b)=>b[1]-a[1])[0]?.[0] || "-";
+      return { count: all.length, cleanCount: clean.length, avg, avgMiss, best, confidence, commonMiss };
+    }
+
+    function targetYardage() {
+      const raw = num(document.getElementById("rawYardage").value);
+      const front = num(document.getElementById("frontGreen").value);
+      const middle = num(document.getElementById("middleGreen").value);
+      const back = num(document.getElementById("backGreen").value);
+
+      let target = raw;
+      let source = raw ? "entered yardage" : "no yardage entered";
+
+      // Best mode: use front/middle/back green yardages when all three are available.
+      if (front && middle && back) {
+        if (state.strategyMode === "safe" || state.pin === "safe") {
+          target = middle;
+          source = "center green safe target";
+        } else if (state.pin === "front") {
+          target = front;
+          source = "front pin";
+        } else if (state.pin === "back") {
+          target = back;
+          source = "back pin";
+        } else {
+          target = middle;
+          source = state.pin === "left" || state.pin === "right" ? "center-green side pin" : "middle pin";
+        }
+      } else if (raw) {
+        // If only one yardage is entered, estimate front/back pin adjustments.
+        if (state.strategyMode === "attack") {
+          if (state.pin === "front") {
+            target -= 4;
+            source = "entered yardage with front pin adjustment";
+          }
+          if (state.pin === "back") {
+            target += 6;
+            source = "entered yardage with back pin adjustment";
+          }
+        } else if (state.strategyMode === "safe") {
+          source = "entered yardage safe target";
+        }
+      }
+
+      return { target: Math.max(0, Math.round(target || 0)), source, raw };
+    }
+
+    function playsLikeYardage() {
+      const base = targetYardage();
+      if (!base.target) return null;
+
+      const lie = document.getElementById("lieType").value;
+      const wind = num(document.getElementById("wind").value);
+      const elevation = num(document.getElementById("elevation").value);
+      const temp = num(document.getElementById("temperature").value);
+
+      let adjustment = wind + elevation + temp;
+      let notes = [];
+
+      if (wind) notes.push(wind > 0 ? `+${wind} wind` : `${wind} wind`);
+      if (elevation) notes.push(elevation > 0 ? `+${elevation} uphill` : `${elevation} downhill`);
+      if (temp) notes.push(temp > 0 ? `+${temp} cold` : `${temp} hot`);
+
+      if (lie === "rough") { adjustment += 5; notes.push("+5 rough"); }
+      if (lie === "sand") { adjustment += 8; notes.push("+8 sand"); }
+      if (lie === "recovery") { adjustment -= 8; notes.push("-8 recovery"); }
+
+      if (state.strategyMode === "safe") notes.push("safe target");
+
+      const plays = Math.max(1, Math.round(base.target + adjustment));
+      return { ...base, plays, adjustment, lie, notes };
+    }
+
+    function swingOptionsForClub(club, playsDistance = 0, lie = "fairway") {
+      const full = effectiveDistance(club, "full");
+      const three = effectiveDistance(club, "three");
+      const half = effectiveDistance(club, "half");
+      const punch = effectiveDistance(club, "punch");
+
+      const fullOption = { swing: "full", label: "Full Swing", distance: full, practical: true };
+      const options = [fullOption];
+
+      if (!state.practicalMode) {
+        options.push(
+          { swing: "three", label: "3/4 Swing", distance: three, practical: true },
+          { swing: "half", label: "Half Swing", distance: half, practical: true },
+          { swing: "punch", label: "Punch / Knockdown", distance: punch, practical: true }
+        );
+        return options.filter(o => o.distance > 0);
+      }
+
+      // Practical mode:
+      // 1. Full-swing distance is always considered.
+      // 2. Partial shots are mainly for wedges and short irons.
+      // 3. Woods, driver, and hybrids should not show weird half/punch options.
+      // 4. Punch shots are mainly for recovery/trouble lies.
+      const isWedge = club.type === "Wedge";
+      const isShortIron = club.type === "Iron" && full <= 145;
+      const isPutter = club.type === "Putter";
+      const isLongClub = club.type === "Driver/Wood" || club.type === "Hybrid" || (club.type === "Iron" && full >= 165);
+
+      if (isPutter) {
+        return playsDistance <= 45 ? [{ swing: "full", label: "Putt / Lag", distance: full, practical: true }] : [];
+      }
+
+      if (isWedge || isShortIron) {
+        options.push(
+          { swing: "three", label: "3/4 Swing", distance: three, practical: true },
+          { swing: "half", label: "Half Swing", distance: half, practical: true }
+        );
+      }
+
+      if (lie === "recovery") {
+        options.push({ swing: "punch", label: "Punch / Knockdown", distance: punch, practical: true });
+      } else if (!isLongClub && playsDistance <= punch + 8 && playsDistance >= punch - 12) {
+        options.push({ swing: "punch", label: "Punch / Knockdown", distance: punch, practical: true });
+      }
+
+      return options.filter(o => o.distance > 0);
+    }
+
+
+    function forcedCarryInfo() {
+      const carry = num(document.getElementById("forcedCarry")?.value);
+      const margin = num(document.getElementById("carryMargin")?.value, 8);
+      if (!carry) return null;
+      return {
+        carry,
+        margin,
+        safeCarry: carry + margin
+      };
+    }
+
+    function carryStatusForClub(distance, carryInfo) {
+      if (!carryInfo) {
+        return {
+          status: "none",
+          text: "No forced carry entered."
+        };
+      }
+
+      if (distance >= carryInfo.safeCarry) {
+        return {
+          status: "safe",
+          text: `Safely clears ${carryInfo.carry} yd carry with ${distance - carryInfo.carry} yd total cushion.`
+        };
+      }
+
+      if (distance >= carryInfo.carry) {
+        return {
+          status: "thin",
+          text: `Clears the carry, but does not meet your ${carryInfo.margin} yd safety margin.`
+        };
+      }
+
+      return {
+        status: "short",
+        text: `Does not safely clear the ${carryInfo.carry} yd forced carry.`
+      };
+    }
+
+    function buildCaddieAdvice(result) {
+      const pieces = [];
+      const mode = result.strategyMode === "safe" ? "play safe" : "attack the pin";
+      const carry = result.carryInfo;
+      const carryStatus = result.carryStatus;
+
+      pieces.push(`Hit ${result.clubName} with a ${result.swingLabel.toLowerCase()}.`);
+      pieces.push(`It is playing like ${result.plays} yards after adjustments.`);
+
+      if (result.pin === "front") pieces.push("Front pin: avoid going long.");
+      if (result.pin === "back") pieces.push("Back pin: take enough club and avoid leaving it short.");
+      if (result.pin === "left") pieces.push("Left pin: favor center-green unless the left side is safe.");
+      if (result.pin === "right") pieces.push("Right pin: favor center-green unless the right side is safe.");
+      if (result.pin === "safe" || result.strategyMode === "safe") pieces.push("Play safe: aim for the center of the green instead of chasing the flag.");
+
+      if (result.lie === "rough") pieces.push("Rough lie: expect less clean contact and consider taking enough club.");
+      if (result.lie === "sand") pieces.push("Sand lie: prioritize clean contact and carry.");
+      if (result.lie === "recovery") pieces.push("Recovery lie: get back in position first.");
+
+      if (carry) {
+        if (carryStatus.status === "safe") {
+          pieces.push(`Forced carry: this club safely clears ${carry.carry} yards with your margin.`);
+        } else if (carryStatus.status === "thin") {
+          pieces.push(`Forced carry warning: this club clears ${carry.carry} yards but has very little margin.`);
+        } else {
+          pieces.push(`Forced carry warning: this club may not clear ${carry.carry} yards. Club up or choose a safer target.`);
+        }
+      }
+
+      if (result.commonMiss && result.commonMiss !== "-" && result.commonMiss !== "Good") {
+        pieces.push(`Your common miss with this club is ${result.commonMiss.toLowerCase()}, aim accordingly.`);
+      }
+
+      pieces.push(`Strategy: ${mode}.`);
+
+      return pieces.join(" ");
+    }
+
+
+    function recommendClub(silent = false) {
+      const plays = playsLikeYardage();
+      if (!plays || !plays.target) {
+        renderEmptyRecommendation("Enter Yards", "Type the yards left to the hole, or enter front/middle/back green yardages.");
+        if (!silent) toast("Enter yardage first");
+        return;
+      }
+
+      if (!state.clubs.length) {
+        renderEmptyRecommendation("Add Clubs", "Add clubs to your bag before recommending a club.");
+        if (!silent) toast("Add clubs first");
+        return;
+      }
+
+      const carryInfo = forcedCarryInfo();
+
+      let candidates = [];
+      state.clubs.forEach(club => {
+        swingOptionsForClub(club, plays.plays, plays.lie).forEach(opt => {
+          const distanceGap = Math.abs(opt.distance - plays.plays);
+          const stats = clubStats(club.id);
+          const carryStatus = carryStatusForClub(opt.distance, carryInfo);
+
+          // Accuracy first: distance gap is the main score.
+          let score = distanceGap * 3;
+
+          // Forced carry matters. Penalize clubs that do not clear the hazard or barely clear it.
+          if (carryInfo) {
+            if (carryStatus.status === "short") score += 90;
+            if (carryStatus.status === "thin") score += 28;
+            if (carryStatus.status === "safe") score -= 8;
+          }
+
+          // Prefer normal full-swing clubs unless a wedge/short-iron partial shot is clearly closer.
+          if (opt.swing === "full") score -= 8;
+          if (opt.swing === "three") score += 4;
+          if (opt.swing === "half") score += 8;
+          if (opt.swing === "punch") score += plays.lie === "recovery" ? -4 : 12;
+
+          // Do not let confidence override distance accuracy, but use it as a small tie breaker.
+          score -= Math.round(stats.confidence / 20);
+
+          // Safe mode should avoid going long unless the long club is clearly the best fit.
+          if (state.strategyMode === "safe" && opt.distance > plays.plays + 6) score += 10;
+
+          // Lie rules.
+          if (plays.lie === "sand" && club.type !== "Wedge") score += 35;
+          if (plays.lie === "recovery" && opt.swing !== "punch") score += 12;
+          if (club.type === "Putter" && plays.plays > 45) score += 200;
+
+          // Prevent very unrealistic recommendations.
+          if (opt.distance < plays.plays - 18) score += 20;
+          if (opt.distance > plays.plays + 25) score += 15;
+
+          candidates.push({ club, opt, score, stats, distanceGap, carryStatus });
+        });
+      });
+
+      if (!candidates.length) {
+        state.clubs.forEach(club => {
+          if (club.type === "Putter" && plays.plays > 45) return;
+          const stats = clubStats(club.id);
+          const distance = effectiveDistance(club, "full");
+          if (!distance) return;
+          const carryStatus = carryStatusForClub(distance, forcedCarryInfo());
+          candidates.push({
+            club,
+            opt: { swing: "full", label: club.type === "Putter" ? "Putt / Lag" : "Full Swing", distance },
+            score: Math.abs(distance - plays.plays) * 3 + (carryStatus.status === "short" ? 90 : carryStatus.status === "thin" ? 28 : 0),
+            stats,
+            distanceGap: Math.abs(distance - plays.plays),
+            carryStatus
+          });
+        });
+      }
+
+      if (!candidates.length) {
+        renderEmptyRecommendation("No Match", "No club option matches this shot. Check your saved club yardages.");
+        if (!silent) toast("No club match");
+        return;
+      }
+
+      candidates.sort((a,b) => a.score - b.score);
+      const best = candidates[0];
+      const alt = candidates.slice(1, 4);
+
+      const learned = learnedDistance(best.club, best.opt.swing);
+      const result = {
+        id: uid(),
+        clubId: best.club.id,
+        clubName: best.club.name,
+        swing: best.opt.swing,
+        swingLabel: best.opt.label,
+        clubDistanceUsed: best.opt.distance,
+        target: plays.target,
+        raw: plays.raw,
+        plays: plays.plays,
+        source: plays.source,
+        adjustment: plays.adjustment,
+        notes: plays.notes,
+        pin: state.pin,
+        strategyMode: state.strategyMode,
+        lie: plays.lie,
+        confidence: best.stats.confidence,
+        commonMiss: best.stats.commonMiss,
+        carryInfo,
+        carryStatus: best.carryStatus || carryStatusForClub(best.opt.distance, carryInfo),
+        usedSmart: !!(state.smartLearning && learned && learned.validCount >= 2),
+        learningConfidence: learned ? learned.confidence : 0,
+        alternatives: alt.map(a => ({
+          clubName: a.club.name,
+          swingLabel: a.opt.label,
+          distance: a.opt.distance,
+          confidence: a.stats.confidence,
+          carryStatus: a.carryStatus ? a.carryStatus.status : "none"
+        }))
+      };
+
+      result.caddieAdvice = buildCaddieAdvice(result);
+
+      state.lastRecommendation = result;
+      save(false);
+      renderRecommendation(result);
+      if (!silent) toast("Club recommended");
+    }
+
+    function manualRecommendClub() {
+      try {
+        const raw = num(document.getElementById("rawYardage").value);
+        const front = num(document.getElementById("frontGreen").value);
+        const middle = num(document.getElementById("middleGreen").value);
+        const back = num(document.getElementById("backGreen").value);
+
+        if (!raw && !(front && middle && back)) {
+          renderEmptyRecommendation("Enter Yards", "Enter yards left, or enter front/middle/back green yardages first.");
+          toast("Enter yardage first");
+          return;
+        }
+
+        recommendClub(false);
+      } catch (err) {
+        console.error(err);
+        renderEmptyRecommendation("Error", "Something blocked the recommendation. Check that your bag has clubs and yardages saved.");
+        toast("Recommendation error");
+      }
+    }
+
+    function renderEmptyRecommendation(title, sub) {
+      document.getElementById("recommendationBox").innerHTML = `
+        <div class="resultLabel">Ideal Club</div>
+        <div class="resultClub">${escapeHtml(title)}</div>
+        <div class="resultSub">${escapeHtml(sub)}</div>
+      `;
+      document.getElementById("logShotPanel").style.display = "none";
+      const gpsPanel=document.getElementById("gpsShotPanel"); if(gpsPanel)gpsPanel.style.display="none";
+    }
+
+    function gapLabel(result) {
+      const gap = Math.round(result.clubDistanceUsed - result.plays);
+      if (Math.abs(gap) <= 3) return "Perfect number";
+      if (gap > 0) return `${gap} yd extra club`;
+      return `${Math.abs(gap)} yd under club`;
+    }
+
+    function renderRecommendation(r) {
+      const altHtml = r.alternatives.map(a => `
+        <span class="pill">${escapeHtml(a.clubName)} • ${escapeHtml(a.swingLabel)} • ${a.distance} yd${a.carryStatus && a.carryStatus !== "none" ? " • carry " + a.carryStatus : ""}</span>
+      `).join("");
+
+      const carryWarning = r.carryInfo ? `
+        <div class="adviceBox">
+          <strong>Forced Carry Check</strong>
+          <span class="tiny">${escapeHtml(r.carryStatus.text)}</span>
+          <div class="warningPill">Required carry: ${r.carryInfo.carry} yd • Safe number: ${r.carryInfo.safeCarry} yd</div>
+        </div>
+      ` : "";
+
+      const adviceHtml = `
+        <div class="adviceBox">
+          <strong>Caddie Advice</strong>
+          <span class="tiny">${escapeHtml(r.caddieAdvice || "Play the shot that gives you the best chance to hit the green safely.")}</span>
+        </div>
+      `;
+
+      document.getElementById("recommendationBox").innerHTML = `
+        <div class="resultLabel">Ideal Club • Plays Like ${r.plays} yd</div>
+        <div class="resultClub">${escapeHtml(r.clubName)}</div>
+        <div class="resultSub">
+          ${escapeHtml(r.swingLabel)}<br>
+          Club distance used: ${r.clubDistanceUsed} yd ${r.usedSmart ? "smart learned" : "saved"}<br>
+          Base target: ${r.target} yd • ${escapeHtml(r.source)}
+        </div>
+        <div class="miniStats">
+          <div class="miniStat"><strong>${escapeHtml(gapLabel(r))}</strong><span class="tiny">Distance fit</span></div>
+          <div class="miniStat"><strong>${r.confidence}%</strong><span class="tiny">Club confidence</span></div>
+          <div class="miniStat"><strong>${r.strategyMode === "safe" ? "Play Safe" : "Attack Pin"}</strong><span class="tiny">Strategy</span></div>
+        </div>
+        <div class="pillRow">
+          <span class="pill">Pin: ${escapeHtml(labelPin(r.pin))}</span>
+          <span class="pill">Lie: ${escapeHtml(labelLie(r.lie))}</span>
+          <span class="pill">Common miss: ${escapeHtml(r.commonMiss)}</span>
+          <span class="pill">Learning: ${r.usedSmart ? `${r.learningConfidence}%` : "saved distance"}</span>
+          <span class="pill">${state.practicalMode ? "Practical mode" : "All swings mode"}</span>
+        </div>
+        ${r.notes.length ? `<div class="tiny">Adjustments: ${escapeHtml(r.notes.join(" • "))}</div>` : ""}
+        ${carryWarning}
+        ${adviceHtml}
+        ${altHtml ? `<div class="tiny" style="margin-top:8px;">Backup options:</div><div class="pillRow">${altHtml}</div>` : ""}
+      `;
+
+      document.getElementById("logShotPanel").style.display = "block";
+      document.getElementById("logShotText").textContent = `${r.clubName} ${r.swingLabel} recommended. Enter actual distance after the shot so the app learns.`;
+      document.getElementById("actualDistance").placeholder = `Example: ${r.plays}`;
+      setResult("Good", false);
+      renderGpsShotTracker();
+    }
+
+    function quickYard(yards) {
+      document.getElementById("rawYardage").value = yards;
+      recommendClub(true);
+    }
+
+    function adjustYardage(delta) {
+      const input = document.getElementById("rawYardage");
+      input.value = Math.max(1, num(input.value) + delta);
+      recommendClub(true);
+    }
+
+    function clearCaddie() {
+      document.getElementById("rawYardage").value = "";
+      document.getElementById("actualDistance").value = "";
+      document.getElementById("shotNotes").value = "";
+      const carryInput = document.getElementById("forcedCarry");
+      if (carryInput) carryInput.value = "";
+      state.lastRecommendation = null;
+      state.gpsShot = { active:false, start:null, end:null, distanceYards:null };
+      save(false);
+      renderEmptyRecommendation("Enter Yards", "Add the yardage left to the hole, then tap Recommend Club.");
+      toast("Cleared");
+    }
+
+    function setResult(result, focus = true) {
+      document.getElementById("shotResult").value = result;
+      highlightResultButton(result);
+      if (focus) document.getElementById("actualDistance").focus();
+    }
+
+    function highlightResultButton(result) {
+      document.querySelectorAll(".resultBtn").forEach(btn => {
+        btn.classList.toggle("active", btn.textContent.trim() === result);
+      });
+    }
+
+
+    function gpsSupported(){return !!navigator.geolocation;}
+
+    function isSecureGpsContext() {
+      return window.isSecureContext || location.protocol === "https:" || location.hostname === "localhost";
+    }
+
+    function updateGpsPermissionHelp(message, blocked = false) {
+      const help = document.getElementById("gpsPermissionHelp");
+      if (!help) return;
+      help.innerHTML = escapeHtml(message);
+      help.classList.toggle("gpsBlocked", !!blocked);
+      help.classList.toggle("gpsReady", !blocked);
+    }
+
+    async function checkGpsPermissionStatus() {
+      if (!gpsSupported()) {
+        updateGpsPermissionHelp("GPS is not supported in this browser. Try Chrome or Samsung Internet.", true);
+        return "unsupported";
+      }
+
+      if (!isSecureGpsContext()) {
+        updateGpsPermissionHelp("GPS may be blocked because this file is not opened from HTTPS. Upload it to GitHub Pages, then open the website link and tap Start Shot.", true);
+        return "insecure";
+      }
+
+      if (navigator.permissions && navigator.permissions.query) {
+        try {
+          const result = await navigator.permissions.query({ name: "geolocation" });
+          if (result.state === "granted") {
+            updateGpsPermissionHelp("GPS permission is already allowed. Tap Start Shot to save your starting location.", false);
+          } else if (result.state === "prompt") {
+            updateGpsPermissionHelp("GPS is ready to ask for permission. Tap Start Shot, then tap Allow Location when your browser asks.", false);
+          } else if (result.state === "denied") {
+            updateGpsPermissionHelp("GPS permission is blocked. Open browser site settings for this page and change Location to Allow.", true);
+          }
+          result.onchange = () => checkGpsPermissionStatus();
+          return result.state;
+        } catch (e) {
+          updateGpsPermissionHelp("Tap Start Shot and your browser should ask for location permission.", false);
+          return "unknown";
+        }
+      }
+
+      updateGpsPermissionHelp("Tap Start Shot and your browser should ask for location permission.", false);
+      return "unknown";
+    }
+
+    function getCurrentGpsPosition(){
+      return new Promise((resolve,reject)=>{
+        if(!gpsSupported()){reject(new Error("GPS/location is not supported in this browser."));return;}
+
+        if (!isSecureGpsContext()) {
+          reject(new Error("GPS requires a secure website in most phone browsers. Open this app from your GitHub Pages HTTPS link, then try again."));
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          pos=>resolve({lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:pos.coords.accuracy,timestamp:Date.now()}),
+          err=>{
+            let msg="Unable to get GPS location.";
+            if(err.code===1)msg="Location permission was denied. In your browser, open site settings for this page and set Location to Allow.";
+            if(err.code===2)msg="Location is unavailable. Try again outside with a clear sky view.";
+            if(err.code===3)msg="Location request timed out. Try again.";
+            reject(new Error(msg));
+          },
+          {enableHighAccuracy:true,timeout:20000,maximumAge:0}
+        );
+      });
+    }
+    function haversineMeters(a,b){
+      const R=6371000,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),lat1=rad(a.lat),lat2=rad(b.lat);
+      const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;
+      return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
+    }
+    function metersToYards(m){return m*1.0936133;}
+    function formatGpsPoint(p){
+      if(!p)return "Not saved";
+      const acc=Number.isFinite(p.accuracy)?`Accuracy: ±${Math.round(p.accuracy)} m`:"Accuracy unknown";
+      return `Lat ${p.lat.toFixed(6)}, Lon ${p.lon.toFixed(6)}<br>${acc}`;
+    }
+    function renderGpsStatus(message){const s=document.getElementById("gpsStatus");if(s)s.innerHTML=escapeHtml(message);}
+    async function handleGpsShotButton(){
+      if(!state.lastRecommendation){toast("Recommend club first");renderGpsStatus("Recommend a club first, then start GPS tracking from where you hit the ball.");return;}
+      if(!state.gpsShot)state.gpsShot={active:false,start:null,end:null,distanceYards:null};
+
+      const permissionState = await checkGpsPermissionStatus();
+      if (permissionState === "unsupported" || permissionState === "insecure" || permissionState === "denied") {
+        toast("GPS not enabled");
+        return;
+      }
+
+      const btn=document.getElementById("gpsMainButton"); if(btn)btn.textContent=state.gpsShot.active?"Saving End...":"Saving Start...";
+      try{
+        renderGpsStatus(state.gpsShot.active ? "Requesting end location..." : "Requesting start location. Tap Allow Location if prompted.");
+        const point=await getCurrentGpsPosition();
+        if(!state.gpsShot.active){
+          state.gpsShot={active:true,start:point,end:null,distanceYards:null};
+          renderGpsStatus("Shot start location saved. Go to where the ball finished, then tap End Shot.");
+          toast("Shot start saved");
+        }else{
+          state.gpsShot.end=point;
+          const yards=Math.round(metersToYards(haversineMeters(state.gpsShot.start,state.gpsShot.end)));
+          state.gpsShot.distanceYards=yards; state.gpsShot.active=false;
+          const poor=(state.gpsShot.start?.accuracy||0)>20||(state.gpsShot.end?.accuracy||0)>20;
+          renderGpsStatus(poor?`GPS distance calculated: ${yards} yards. GPS accuracy may be low, so treat this as an estimate.`:`GPS distance calculated: ${yards} yards. Tap Use GPS Distance or Save + Learn.`);
+          document.getElementById("actualDistance").value=yards;
+          toast(`${yards} yd measured`);
+        }
+        save(false); renderGpsShotTracker();
+      }catch(err){console.error(err);renderGpsStatus(err.message||"GPS error. Try again.");updateGpsPermissionHelp(err.message||"GPS error. Try again.", true);toast("GPS error");renderGpsShotTracker();}
+    }
+    function useGpsDistanceForShot(){
+      if(!state.gpsShot||!state.gpsShot.distanceYards){toast("No GPS distance yet");renderGpsStatus("Tap Start Shot, then End Shot before using GPS distance.");return;}
+      document.getElementById("actualDistance").value=state.gpsShot.distanceYards;
+      renderGpsStatus(`${state.gpsShot.distanceYards} yards entered as actual shot distance. Tap Save + Learn to save it.`);
+      toast("GPS distance added");
+    }
+    function resetGpsShotTracker(){
+      state.gpsShot={active:false,start:null,end:null,distanceYards:null};
+      save(false); renderGpsShotTracker(); renderGpsStatus("GPS shot tracker reset. Tap Start Shot at the ball."); toast("GPS reset");
+    }
+    function renderGpsShotTracker(){
+      const panel=document.getElementById("gpsShotPanel"); if(!panel)return;
+      panel.style.display=state.lastRecommendation?"block":"none";
+      const gps=state.gpsShot||{active:false,start:null,end:null,distanceYards:null};
+      const btn=document.getElementById("gpsMainButton"),dist=document.getElementById("gpsMeasuredDistance"),start=document.getElementById("gpsStartCoords"),end=document.getElementById("gpsEndCoords");
+      if(btn)btn.textContent=gps.active?"End Shot":"Start Shot";
+      if(dist)dist.textContent=gps.distanceYards?`${gps.distanceYards} yd`:"-- yd";
+      if(start)start.innerHTML=formatGpsPoint(gps.start);
+      if(end)end.innerHTML=formatGpsPoint(gps.end);
+      if (panel.style.display !== "none") checkGpsPermissionStatus();
+    }
+
+
+    function saveShotFromCaddie() {
+      const r = state.lastRecommendation;
+      if (!r) {
+        toast("Recommend club first");
+        return;
+      }
+      let actual = num(document.getElementById("actualDistance").value);
+      if (!actual && state.gpsShot && state.gpsShot.distanceYards) {
+        actual = state.gpsShot.distanceYards;
+        document.getElementById("actualDistance").value = actual;
+      }
+      if (!actual) {
+        toast("Enter actual distance or use GPS tracker");
+        document.getElementById("actualDistance").focus();
+        return;
+      }
+
+      const shot = {
+        id: uid(),
+        date: new Date().toISOString(),
+        clubId: r.clubId,
+        clubName: r.clubName,
+        swing: r.swing,
+        swingLabel: r.swingLabel,
+        target: r.raw,
+        plays: r.plays,
+        actual,
+        result: document.getElementById("shotResult").value,
+        notes: document.getElementById("shotNotes").value.trim(),
+        pin: r.pin,
+        strategyMode: r.strategyMode,
+        lie: r.lie,
+        forcedCarry: r.carryInfo ? r.carryInfo.carry : "",
+        carrySafeNumber: r.carryInfo ? r.carryInfo.safeCarry : "",
+        caddieAdvice: r.caddieAdvice || "",
+        gpsMeasured: !!(state.gpsShot && state.gpsShot.distanceYards),
+        gpsStart: state.gpsShot ? state.gpsShot.start : null,
+        gpsEnd: state.gpsShot ? state.gpsShot.end : null
+      };
+
+      state.shots.unshift(shot);
+      document.getElementById("actualDistance").value = "";
+      state.gpsShot = { active:false, start:null, end:null, distanceYards:null };
+      save(false);
+      renderAll();
+      recommendClub(true);
+      const club = state.clubs.find(c => c.id === r.clubId);
+      const learned = club ? learnedDistance(club, r.swing) : null;
+      toast(learned && learned.validCount >= 2 ? `${r.clubName} smart avg ${learned.distance} yd` : "Shot saved");
+    }
+
+    function setStrategyMode(mode) {
+      state.strategyMode = mode;
+      save(false);
+      renderStrategyMode();
+      recommendClub(true);
+    }
+
+    function renderStrategyMode() {
+      document.getElementById("modeAttack")?.classList.toggle("active", state.strategyMode === "attack");
+      document.getElementById("modeSafe")?.classList.toggle("active", state.strategyMode === "safe");
+    }
+
+    function setPin(pin) {
+      state.pin = pin;
+      save(false);
+      renderPin();
+      recommendClub(true);
+    }
+
+    function renderPin() {
+      document.querySelectorAll(".pinBtn").forEach(btn => btn.classList.toggle("active", btn.dataset.pin === state.pin));
+      const dot = document.getElementById("pinDot");
+      const hint = document.getElementById("pinHint");
+      if (!dot || !hint) return;
+
+      const positions = {
+        front: ["50%", "72%", "Front pin. Favor enough club to reach the front, avoid long."],
+        middle: ["50%", "50%", "Middle pin. Play the number as entered."],
+        back: ["50%", "28%", "Back pin. Add yardage and avoid leaving it short."],
+        left: ["32%", "50%", "Left pin. Favor center-green unless left side is safe."],
+        right: ["68%", "50%", "Right pin. Favor center-green unless right side is safe."],
+        safe: ["50%", "50%", "Safe miss. Favor the center of the green."]
+      };
+      const p = positions[state.pin] || positions.middle;
+      dot.style.left = p[0];
+      dot.style.top = p[1];
+      hint.textContent = p[2];
+    }
+
+    function greenInputsChanged() {
+      state.green = {
+        front: document.getElementById("frontGreen").value,
+        middle: document.getElementById("middleGreen").value,
+        back: document.getElementById("backGreen").value
+      };
+      save(false);
+      recommendClub(true);
+    }
+
+    function hydrateGreenInputs() {
+      document.getElementById("frontGreen").value = state.green?.front || "";
+      document.getElementById("middleGreen").value = state.green?.middle || "";
+      document.getElementById("backGreen").value = state.green?.back || "";
+    }
+
+    function toggleFocusMode() {
+      state.focusMode = !state.focusMode;
+      save(false);
+      renderFocusMode();
+      toast(state.focusMode ? "Focus mode on" : "Focus mode off");
+    }
+
+    function renderFocusMode() {
+      document.body.classList.toggle("focusMode", !!state.focusMode);
+    }
+
+    function labelPin(pin) {
+      return { front:"Front", middle:"Middle", back:"Back", left:"Left", right:"Right", safe:"Safe Miss" }[pin] || pin;
+    }
+
+    function labelLie(lie) {
+      return { fairway:"Fairway", rough:"Rough", sand:"Sand", tee:"Tee Box", recovery:"Recovery" }[lie] || lie;
+    }
+
+
+    function defaultSwingSet(full, type = "Iron") {
+      full = Math.max(1, Math.round(Number(full) || 0));
+      let threeFactor = 0.86;
+      let halfFactor = 0.62;
+      let punchFactor = 0.76;
+
+      if (type === "Driver/Wood") {
+        threeFactor = 0.88;
+        halfFactor = 0.68;
+        punchFactor = 0.78;
+      }
+      if (type === "Hybrid") {
+        threeFactor = 0.87;
+        halfFactor = 0.66;
+        punchFactor = 0.78;
+      }
+      if (type === "Wedge") {
+        threeFactor = 0.82;
+        halfFactor = 0.62;
+        punchFactor = 0.72;
+      }
+      if (type === "Putter") {
+        threeFactor = 0.67;
+        halfFactor = 0.33;
+        punchFactor = 0.17;
+      }
+
+      return {
+        full,
+        three: Math.max(1, Math.round(full * threeFactor)),
+        half: Math.max(1, Math.round(full * halfFactor)),
+        punch: Math.max(1, Math.round(full * punchFactor))
+      };
+    }
+
+    function autoFillSwingDistances() {
+      const full = num(document.getElementById("clubFull").value);
+      if (!full) return;
+      const type = document.getElementById("clubType").value || "Iron";
+      const distances = defaultSwingSet(full, type);
+
+      const three = document.getElementById("clubThree");
+      const half = document.getElementById("clubHalf");
+      const punch = document.getElementById("clubPunch");
+
+      three.value = distances.three;
+      half.value = distances.half;
+      punch.value = distances.punch;
+    }
+
+    function cascadeTemplates(template) {
+      const standard = [
+        ["Driver", "Driver/Wood", 0],
+        ["3 Wood", "Driver/Wood", "wood"],
+        ["4 Hybrid", "Hybrid", "wood"],
+        ["5 Iron", "Iron", "iron"],
+        ["6 Iron", "Iron", "iron"],
+        ["7 Iron", "Iron", "iron"],
+        ["8 Iron", "Iron", "iron"],
+        ["9 Iron", "Iron", "iron"],
+        ["Pitching Wedge", "Wedge", "wedge"],
+        ["Gap Wedge", "Wedge", "wedge"],
+        ["Sand Wedge", "Wedge", "wedge"],
+        ["Lob Wedge", "Wedge", "wedge"],
+        ["Putter", "Putter", "putter"]
+      ];
+
+      const ironheavy = [
+        ["Driver", "Driver/Wood", 0],
+        ["3 Wood", "Driver/Wood", "wood"],
+        ["3 Hybrid", "Hybrid", "wood"],
+        ["4 Iron", "Iron", "iron"],
+        ["5 Iron", "Iron", "iron"],
+        ["6 Iron", "Iron", "iron"],
+        ["7 Iron", "Iron", "iron"],
+        ["8 Iron", "Iron", "iron"],
+        ["9 Iron", "Iron", "iron"],
+        ["Pitching Wedge", "Wedge", "wedge"],
+        ["Sand Wedge", "Wedge", "wedge"],
+        ["Putter", "Putter", "putter"]
+      ];
+
+      const beginner = [
+        ["Driver", "Driver/Wood", 0],
+        ["5 Wood", "Driver/Wood", "wood"],
+        ["5 Hybrid", "Hybrid", "wood"],
+        ["6 Iron", "Iron", "iron"],
+        ["7 Iron", "Iron", "iron"],
+        ["8 Iron", "Iron", "iron"],
+        ["9 Iron", "Iron", "iron"],
+        ["Pitching Wedge", "Wedge", "wedge"],
+        ["Sand Wedge", "Wedge", "wedge"],
+        ["Putter", "Putter", "putter"]
+      ];
+
+      const wedgeheavy = [
+        ["Driver", "Driver/Wood", 0],
+        ["3 Wood", "Driver/Wood", "wood"],
+        ["4 Hybrid", "Hybrid", "wood"],
+        ["5 Iron", "Iron", "iron"],
+        ["6 Iron", "Iron", "iron"],
+        ["7 Iron", "Iron", "iron"],
+        ["8 Iron", "Iron", "iron"],
+        ["9 Iron", "Iron", "iron"],
+        ["Pitching Wedge", "Wedge", "wedge"],
+        ["Gap Wedge", "Wedge", "wedge"],
+        ["Sand Wedge", "Wedge", "wedge"],
+        ["Lob Wedge", "Wedge", "wedge"],
+        ["High Lob Wedge", "Wedge", "wedge"],
+        ["Putter", "Putter", "putter"]
+      ];
+
+      return { standard, ironheavy, beginner, wedgeheavy }[template] || standard;
+    }
+
+    function buildCascadeBag() {
+      const driver = num(document.getElementById("cascadeDriver")?.value, 240);
+      const woodGap = num(document.getElementById("woodGap")?.value, 20);
+      const ironGap = num(document.getElementById("ironGap")?.value, 10);
+      const wedgeGap = num(document.getElementById("wedgeGap")?.value, 15);
+      const template = document.getElementById("cascadeIncludeWoods")?.value || "standard";
+      const clubs = cascadeTemplates(template);
+
+      let current = driver;
+      let lastCategory = "driver";
+
+      return clubs.map(([name, type, gapType], index) => {
+        if (gapType === 0) {
+          current = driver;
+        } else if (gapType === "wood") {
+          current -= woodGap;
+          lastCategory = "wood";
+        } else if (gapType === "iron") {
+          if (lastCategory !== "iron") {
+            current -= Math.round((woodGap + ironGap) / 2);
+          } else {
+            current -= ironGap;
+          }
+          lastCategory = "iron";
+        } else if (gapType === "wedge") {
+          current -= wedgeGap;
+          lastCategory = "wedge";
+        } else if (gapType === "putter") {
+          current = 30;
+        }
+
+        current = Math.max(type === "Putter" ? 5 : 35, Math.round(current));
+        const swings = defaultSwingSet(current, type);
+        return { id: uid(), name, type, ...swings };
+      });
+    }
+
+    function previewCascadeBag() {
+      const preview = document.getElementById("cascadePreview");
+      if (!preview) return;
+      const clubs = buildCascadeBag();
+      preview.innerHTML = clubs.map(c => `
+        <div class="cascadeItem">
+          <strong>${escapeHtml(c.name)}</strong>
+          <span>Full ${c.full} • 3/4 ${c.three} • Half ${c.half} • Punch ${c.punch}</span>
+        </div>
+      `).join("");
+    }
+
+    function applyCascadeBag() {
+      if (!confirm("Apply this auto-calculated bag? This replaces your current club list but keeps shot history.")) return;
+      state.clubs = buildCascadeBag();
+      state.editingClubId = null;
+      save(false);
+      renderAll();
+      previewCascadeBag();
+      toast("Bag auto-calculated");
+    }
+
+
+    function saveClub() {
+      const name = document.getElementById("clubName").value.trim();
+      const full = num(document.getElementById("clubFull").value);
+      if (!name || !full) {
+        toast("Add club name and full distance");
+        return;
+      }
+
+      const club = {
+        name,
+        type: document.getElementById("clubType").value,
+        full,
+        three: num(document.getElementById("clubThree").value) || Math.round(full * 0.86),
+        half: num(document.getElementById("clubHalf").value) || Math.round(full * 0.62),
+        punch: num(document.getElementById("clubPunch").value) || Math.round(full * 0.76)
+      };
+
+      if (state.editingClubId) {
+        state.clubs = state.clubs.map(c => c.id === state.editingClubId ? { ...c, ...club } : c);
+        state.editingClubId = null;
+        document.getElementById("saveClubBtn").textContent = "Add Club";
+        toast("Club updated");
+      } else {
+        state.clubs.push({ ...club, id: uid() });
+        toast("Club added");
+      }
+
+      resetClubForm(false);
+      save(false);
+      renderAll();
+    }
+
+    function resetClubForm(show = true) {
+      state.editingClubId = null;
+      ["clubName", "clubFull", "clubThree", "clubHalf", "clubPunch"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("clubType").value = "Iron";
+      document.getElementById("saveClubBtn").textContent = "Add Club";
+      if (show) toast("Form reset");
+    }
+
+    function editClub(id) {
+      const c = state.clubs.find(x => x.id === id);
+      if (!c) return;
+      state.editingClubId = id;
+      document.getElementById("clubName").value = c.name;
+      document.getElementById("clubType").value = c.type;
+      document.getElementById("clubFull").value = c.full;
+      document.getElementById("clubThree").value = c.three;
+      document.getElementById("clubHalf").value = c.half;
+      document.getElementById("clubPunch").value = c.punch;
+      document.getElementById("saveClubBtn").textContent = "Update Club";
+      showTab("clubs");
+    }
+
+    function deleteClub(id) {
+      const c = state.clubs.find(x => x.id === id);
+      if (!c) return;
+      if (!confirm(`Delete ${c.name}? Shot history will stay.`)) return;
+      state.clubs = state.clubs.filter(x => x.id !== id);
+      save(false);
+      renderAll();
+      toast("Club deleted");
+    }
+
+    function loadStarterClubs() {
+      if (!confirm("Replace your current bag with starter clubs? Shot history will stay.")) return;
+      state.clubs = starterClubs.map(c => ({ ...c, id: uid() }));
+      save(false);
+      renderAll();
+      toast("Starter bag loaded");
+    }
+
+    function renderClubs() {
+      const wrap = document.getElementById("clubGrid");
+      const clubs = sortClubs();
+      if (!clubs.length) {
+        wrap.innerHTML = `<div class="empty">No clubs added yet.</div>`;
+        return;
+      }
+
+      const max = Math.max(...clubs.map(c => effectiveFullDistance(c)), 1);
+      wrap.innerHTML = clubs.map(c => {
+        const stats = clubStats(c.id);
+        const learned = learnedDistance(c, "full");
+        const effective = effectiveFullDistance(c);
+        const pct = Math.round(effective / max * 100);
+        return `
+          <div class="clubCard">
+            <div class="clubTop">
+              <div>
+                <div class="clubName">${escapeHtml(c.name)}</div>
+                <div class="tiny">${escapeHtml(c.type)} • Full ${c.full} • 3/4 ${c.three} • Half ${c.half} • Punch ${c.punch}</div>
+              </div>
+              <div>
+                <div class="yardBig">${effective}</div>
+                <div class="tiny">${learned && state.smartLearning && learned.validCount >= 2 ? "smart yd" : "saved yd"}</div>
+              </div>
+            </div>
+            <div class="meter"><div class="meterFill" style="width:${pct}%"></div></div>
+            <div class="tiny">
+              Confidence: ${stats.confidence}% • Clean shots: ${stats.cleanCount} • Avg miss: ${stats.avgMiss || "-"} yd • Common miss: ${escapeHtml(stats.commonMiss)}
+            </div>
+            ${learned ? `<div class="tiny">Smart full avg: ${learned.distance} yd • ${learned.confidence}% learning confidence${learned.ignored ? ` • ${learned.ignored} mishit ignored` : ""}</div>` : `<div class="tiny">No smart average yet. Save clean shots to train this club.</div>`}
+            <div class="actions">
+              <button type="button" class="secondary" onclick="editClub('${c.id}')">Edit</button>
+              <button type="button" class="secondary" onclick="deleteClub('${c.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderGapList() {
+      const wrap = document.getElementById("gapList");
+      const clubs = sortClubs().filter(c => c.type !== "Putter");
+      if (clubs.length < 2) {
+        wrap.innerHTML = `<div class="empty">Add at least two clubs to see bag gapping.</div>`;
+        return;
+      }
+      wrap.innerHTML = clubs.slice(0, -1).map((c, i) => {
+        const next = clubs[i + 1];
+        const gap = effectiveFullDistance(c) - effectiveFullDistance(next);
+        const flag = gap >= 18 ? "Large gap" : gap <= 5 ? "Tight overlap" : "Good gap";
+        return `
+          <div class="gapItem">
+            <div><strong>${escapeHtml(c.name)}</strong> to <strong>${escapeHtml(next.name)}</strong></div>
+            <div class="tiny">${effectiveFullDistance(c)} yd to ${effectiveFullDistance(next)} yd • Gap: ${gap} yd • ${flag}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startRound() {
+      const name = document.getElementById("courseName").value.trim() || "New Round";
+      const date = document.getElementById("roundDate").value || new Date().toISOString().slice(0,10);
+      let round = state.rounds.find(r => r.id === state.currentRoundId);
+      if (!round) {
+        round = { id: uid(), name, date, holes: [] };
+        state.rounds.unshift(round);
+        state.currentRoundId = round.id;
+      } else {
+        round.name = name;
+        round.date = date;
+      }
+      save(false);
+      renderRound();
+      toast("Round ready");
+    }
+
+    function currentRound() {
+      return state.rounds.find(r => r.id === state.currentRoundId);
+    }
+
+    function saveHole() {
+      let round = currentRound();
+      if (!round) {
+        startRound();
+        round = currentRound();
+      }
+      const hole = {
+        number: num(document.getElementById("holeNumber").value, 1),
+        par: num(document.getElementById("holePar").value, 4),
+        score: num(document.getElementById("holeScore").value),
+        teeClub: document.getElementById("teeClub").value,
+        approachClub: document.getElementById("approachClub").value,
+        result: document.getElementById("holeResult").value,
+        notes: document.getElementById("holeNotes").value.trim()
+      };
+      if (!hole.score) {
+        toast("Enter score");
+        return;
+      }
+      round.holes = round.holes.filter(h => h.number !== hole.number);
+      round.holes.push(hole);
+      round.holes.sort((a,b)=>a.number-b.number);
+
+      document.getElementById("holeNumber").value = Math.min(18, hole.number + 1);
+      document.getElementById("holeScore").value = "";
+      document.getElementById("holeNotes").value = "";
+      save(false);
+      renderRound();
+      toast("Hole saved");
+    }
+
+    function clubNameById(id) {
+      return state.clubs.find(c => c.id === id)?.name || "-";
+    }
+
+    function renderRound() {
+      const wrap = document.getElementById("roundSummary");
+      const round = currentRound();
+      if (!round) {
+        wrap.innerHTML = `<div class="empty">Start a round to track holes.</div>`;
+        return;
+      }
+      document.getElementById("courseName").value = round.name || "";
+      document.getElementById("roundDate").value = round.date || new Date().toISOString().slice(0,10);
+
+      const totalScore = round.holes.reduce((a,h)=>a+h.score,0);
+      const totalPar = round.holes.reduce((a,h)=>a+h.par,0);
+      const relation = totalScore && totalPar ? totalScore - totalPar : 0;
+      const relationText = relation === 0 ? "E" : relation > 0 ? `+${relation}` : `${relation}`;
+
+      wrap.innerHTML = `
+        <div class="roundItem">
+          <div><strong>${escapeHtml(round.name)}</strong></div>
+          <div class="tiny">${round.date} • Holes: ${round.holes.length} • Score: ${totalScore || "-"} • To par: ${round.holes.length ? relationText : "-"}</div>
+        </div>
+        ${round.holes.map(h => `
+          <div class="roundItem">
+            <div><strong>Hole ${h.number}</strong> • Par ${h.par} • Score ${h.score} • ${escapeHtml(h.result)}</div>
+            <div class="tiny">Tee: ${escapeHtml(clubNameById(h.teeClub))} • Approach: ${escapeHtml(clubNameById(h.approachClub))}</div>
+            ${h.notes ? `<div class="tiny">${escapeHtml(h.notes)}</div>` : ""}
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function renderStats() {
+      const wrap = document.getElementById("statsGrid");
+      const totalShots = state.shots.length;
+      const actuals = state.shots.filter(s => Number(s.actual) > 0);
+      const avgActual = actuals.length ? Math.round(actuals.reduce((a,s)=>a+Number(s.actual),0)/actuals.length) : 0;
+      const misses = actuals.filter(s => Number(s.target)>0).map(s => Math.abs(Number(s.actual)-Number(s.target)));
+      const avgMiss = misses.length ? Math.round(misses.reduce((a,b)=>a+b,0)/misses.length) : 0;
+      const best = actuals.length ? Math.max(...actuals.map(s => Number(s.actual))) : 0;
+      const mostUsed = mostUsedClub();
+      const round = currentRound();
+      const roundScore = round?.holes?.length ? round.holes.reduce((a,h)=>a+h.score,0) : "-";
+
+      wrap.innerHTML = `
+        <div class="miniStat"><strong>${totalShots}</strong><span class="tiny">Total shots logged</span></div>
+        <div class="miniStat"><strong>${avgActual}</strong><span class="tiny">Average actual yards</span></div>
+        <div class="miniStat"><strong>${avgMiss}</strong><span class="tiny">Average miss yards</span></div>
+        <div class="miniStat"><strong>${best}</strong><span class="tiny">Longest shot</span></div>
+        <div class="miniStat"><strong>${escapeHtml(mostUsed)}</strong><span class="tiny">Most used club</span></div>
+        <div class="miniStat"><strong>${roundScore}</strong><span class="tiny">Current round score</span></div>
+      `;
+    }
+
+    function mostUsedClub() {
+      if (!state.shots.length) return "-";
+      const counts = {};
+      state.shots.forEach(s => counts[s.clubName || "-"] = (counts[s.clubName || "-"] || 0) + 1);
+      return Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+    }
+
+    function renderClubTable() {
+      const wrap = document.getElementById("clubTable");
+      const clubs = sortClubs();
+      if (!clubs.length) {
+        wrap.innerHTML = `<div class="empty">No clubs added.</div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Club</th>
+              <th>Saved Full</th>
+              <th>Smart Full</th>
+              <th>3/4</th>
+              <th>Half</th>
+              <th>Punch</th>
+              <th>Confidence</th>
+              <th>Avg Miss</th>
+              <th>Common Miss</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${clubs.map(c => {
+              const s = clubStats(c.id);
+              return `
+                <tr>
+                  <td>${escapeHtml(c.name)}</td>
+                  <td>${c.full}</td>
+                  <td>${effectiveFullDistance(c)}</td>
+                  <td>${effectiveDistance(c, "three")}</td>
+                  <td>${effectiveDistance(c, "half")}</td>
+                  <td>${effectiveDistance(c, "punch")}</td>
+                  <td>${s.confidence}%</td>
+                  <td>${s.avgMiss || "-"}</td>
+                  <td>${escapeHtml(s.commonMiss)}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderShotLog() {
+      const wrap = document.getElementById("shotLog");
+      if (!state.shots.length) {
+        wrap.innerHTML = `<div class="empty">No shots logged yet. Use the Save + Learn button after a recommendation.</div>`;
+        return;
+      }
+      wrap.innerHTML = state.shots.slice(0, 80).map(s => {
+        const miss = Number(s.actual) - Number(s.target || s.plays || s.actual);
+        const missText = Number.isFinite(miss) ? (miss > 0 ? `+${miss} long` : miss < 0 ? `${Math.abs(miss)} short` : "perfect") : "-";
+        return `
+          <div class="shotItem">
+            <div><strong>${escapeHtml(s.clubName)}</strong> • ${escapeHtml(s.swingLabel || s.swing || "Shot")} • ${escapeHtml(s.result || "Good")}${s.gpsMeasured ? " • GPS" : ""}</div>
+            <div class="tiny">Target ${s.target || "-"} • Plays ${s.plays || "-"} • Actual ${s.actual || "-"} • ${missText}</div>
+            ${s.notes ? `<div class="tiny">${escapeHtml(s.notes)}</div>` : ""}
+            <div class="actions noPrint">
+              <button type="button" class="secondary" onclick="deleteShot('${s.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deleteShot(id) {
+      state.shots = state.shots.filter(s => s.id !== id);
+      save(false);
+      renderAll();
+      toast("Shot deleted");
+    }
+
+    function renderSmartToggle() {
+      const t = document.getElementById("smartLearningToggle");
+      if (t) t.checked = state.smartLearning;
+    }
+
+    function toggleSmartLearning() {
+      const t = document.getElementById("smartLearningToggle");
+      state.smartLearning = !!t?.checked;
+      save(false);
+      renderAll();
+      recommendClub(true);
+      toast(state.smartLearning ? "Smart distances on" : "Smart distances off");
+    }
+
+    function renderPracticalToggle() {
+      const t = document.getElementById("practicalModeToggle");
+      if (t) t.checked = state.practicalMode !== false;
+    }
+
+    function togglePracticalMode() {
+      const t = document.getElementById("practicalModeToggle");
+      state.practicalMode = !!t?.checked;
+      save(false);
+      renderAll();
+      recommendClub(true);
+      toast(state.practicalMode ? "Practical recommendations on" : "All swings mode on");
+    }
+
+    function exportData() {
+      const data = JSON.stringify(state, null, 2);
+      const box = document.getElementById("importBox");
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(data).then(() => toast("Backup copied")).catch(() => {
+          box.value = data;
+          toast("Backup shown");
+        });
+      } else {
+        box.value = data;
+        toast("Backup shown");
+      }
+    }
+
+    function importData() {
+      const raw = document.getElementById("importBox").value.trim();
+      if (!raw) {
+        toast("Paste backup first");
+        return;
+      }
+      try {
+        const imported = JSON.parse(raw);
+        if (!Array.isArray(imported.clubs) || !Array.isArray(imported.shots)) throw new Error("Invalid backup");
+        state = { ...state, ...imported };
+        save(false);
+        hydrateGreenInputs();
+        renderAll();
+        toast("Backup imported");
+      } catch (e) {
+        toast("Import failed");
+      }
+    }
+
+    function resetAllData() {
+      if (!confirm("Reset all app data? This cannot be undone unless you exported a backup.")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        clubs: starterClubs.map(c => ({ ...c, id: uid() })),
+        shots: [],
+        rounds: [],
+        currentRoundId: null,
+        editingClubId: null,
+        lastRecommendation: null,
+        smartLearning: true,
+        focusMode: false,
+        strategyMode: "attack",
+        practicalMode: true,
+        pin: "middle",
+        green: { front: "", middle: "", back: "" },
+        gpsShot: { active:false, start:null, end:null, distanceYards:null }
+      };
+      hydrateGreenInputs();
+      save(false);
+      renderAll();
+      toast("App reset");
+    }
+
+    document.addEventListener("DOMContentLoaded", load);
+  </script>
+</body>
+</html>
